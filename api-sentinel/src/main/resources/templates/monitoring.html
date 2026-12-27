@@ -1,0 +1,1046 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Monitoring | API Sentinel</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --sidebar-width: 250px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 10px;
+            margin-bottom: 38px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            color: white;
+            border-radius: 11px;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+        }
+
+        .nav-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 24px 0 10px;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 5px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 9px;
+            transition: 0.2s;
+        }
+
+        .nav-link-custom:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+        }
+
+        .nav-link-custom.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 25px;
+            left: 17px;
+            right: 17px;
+        }
+
+        .logout-button {
+            width: 100%;
+            border: 1px solid var(--border);
+            background: white;
+            color: #64748b;
+            border-radius: 9px;
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .logout-button:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        /* Main content */
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 32px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .user-name {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .user-role {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        /* Cards */
+
+        .content-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 21px;
+            height: 100%;
+        }
+
+        .summary-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .summary-value {
+            font-size: 27px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .summary-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .summary-icon {
+            width: 37px;
+            height: 37px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            font-size: 17px;
+        }
+
+        .icon-blue {
+            color: #2563eb;
+            background: #eff6ff;
+        }
+
+        .icon-green {
+            color: #15803d;
+            background: #f0fdf4;
+        }
+
+        .icon-red {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+
+        /* Section heading */
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 20px;
+        }
+
+        /* Tables */
+
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 13px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            font-size: 12px;
+            padding: 14px 13px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .endpoint-method {
+            display: inline-block;
+            min-width: 54px;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 5px 8px;
+            border-radius: 5px;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .endpoint-path {
+            font-family: monospace;
+            color: #334155;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-success {
+            color: #15803d;
+            background: #f0fdf4;
+        }
+
+        .status-error {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .status-neutral {
+            color: #64748b;
+            background: #f1f5f9;
+        }
+
+        .response-time {
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty-icon {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .application-select {
+            max-width: 450px;
+        }
+
+        .history-label {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .run-monitoring-button {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 10px 17px;
+            border-radius: 8px;
+        }
+
+        @media (max-width: 900px) {
+            :root {
+                --sidebar-width: 210px;
+            }
+
+            .main-content {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .nav-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .nav-link-custom {
+                white-space: nowrap;
+                margin: 0;
+                padding: 9px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 22px 15px;
+            }
+
+            .page-title {
+                font-size: 21px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .user-profile {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-name">API Sentinel</div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav>
+
+        <a href="/dashboard" class="nav-link-custom">
+            <span class="nav-icon">▦</span>
+            Dashboard
+        </a>
+
+        <a href="/applications" class="nav-link-custom">
+            <span class="nav-icon">▣</span>
+            Applications
+        </a>
+
+        <a href="/api-inventory" class="nav-link-custom">
+            <span class="nav-icon">⌘</span>
+            API Inventory
+        </a>
+
+        <a href="/monitoring" class="nav-link-custom active">
+            <span class="nav-icon">◉</span>
+            Monitoring
+        </a>
+
+        <a href="/incidents" class="nav-link-custom">
+            <span class="nav-icon">⚠</span>
+            Incidents
+        </a>
+
+        <a href="/alerts" class="nav-link-custom">
+            <span class="nav-icon">♧</span>
+            Alerts
+        </a>
+
+    </nav>
+
+    <div class="nav-label">ANALYTICS</div>
+
+    <nav>
+        <a href="/reports" class="nav-link-custom">
+            <span class="nav-icon">▤</span>
+            Reports
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-button">
+                ↪ &nbsp; Sign out
+            </button>
+        </form>
+
+    </div>
+
+</aside>
+
+
+<!-- Main Content -->
+
+<main class="main-content">
+
+    <!-- Header -->
+
+    <header class="topbar">
+
+        <div>
+            <h1 class="page-title">API Monitoring</h1>
+
+            <p class="page-subtitle">
+                Monitor endpoint health, response times and recent monitoring activity.
+            </p>
+        </div>
+
+        <div class="user-profile">
+            <div class="avatar">U</div>
+
+            <div>
+                <div class="user-name">API Sentinel User</div>
+                <div class="user-role">Authenticated user</div>
+            </div>
+        </div>
+
+    </header>
+
+    <!-- Success Message -->
+
+    <div th:if="${successMessage}"
+         class="alert alert-success alert-dismissible fade show"
+         role="alert">
+
+        <span th:text="${successMessage}"></span>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close">
+        </button>
+
+    </div>
+
+
+    <!-- Error Message -->
+
+    <div th:if="${errorMessage}"
+         class="alert alert-danger alert-dismissible fade show"
+         role="alert">
+
+        <span th:text="${errorMessage}"></span>
+
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close">
+        </button>
+
+    </div>
+
+
+    <!-- Application Selector and Manual Monitoring -->
+
+    <section class="content-card">
+
+        <h5 class="section-title">Monitoring Configuration</h5>
+
+        <p class="section-description">
+            Select an application to view its monitoring results.
+        </p>
+
+        <form method="get" action="/monitoring">
+
+            <div class="application-select">
+
+                <label for="applicationId"
+                       class="form-label small fw-semibold">
+                    SELECT APPLICATION
+                </label>
+
+                <select id="applicationId"
+                        name="applicationId"
+                        class="form-select"
+                        onchange="this.form.submit()"
+                        th:disabled="${#lists.isEmpty(applications)}">
+
+                    <option value="">Select an application</option>
+
+                    <option th:each="appItem : ${applications}"
+                            th:value="${appItem.id}"
+                            th:text="${appItem.name}"
+                            th:selected="${appItem.id == selectedApplicationId}">
+                    </option>
+
+                </select>
+
+            </div>
+
+        </form>
+
+        <!-- Manual Monitoring Action -->
+
+        <form th:if="${selectedApplicationId != null}"
+              th:action="@{/monitoring/run}"
+              method="post"
+              class="mt-3">
+
+            <input type="hidden"
+                   name="applicationId"
+                   th:value="${selectedApplicationId}">
+
+            <button type="submit"
+                    class="btn btn-primary run-monitoring-button">
+                Run Monitoring
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- No Applications -->
+
+    <section class="content-card"
+             th:if="${#lists.isEmpty(applications)}">
+
+        <div class="empty-state">
+
+            <div class="empty-icon">◉</div>
+
+            <h5 class="fw-bold">No applications registered</h5>
+
+            <p>
+                Register an application before monitoring its APIs.
+            </p>
+
+            <a href="/applications" class="btn btn-primary btn-sm">
+                View Applications
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Monitoring Summary -->
+
+    <div th:if="${monitoringSummary != null}">
+
+        <div class="row g-3 mb-4">
+
+            <!-- Total Checks -->
+
+            <div class="col-12 col-md-4">
+
+                <div class="summary-card">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div class="summary-label">
+                            Total Checks
+                        </div>
+
+                        <div class="summary-icon icon-blue">
+                            ◉
+                        </div>
+
+                    </div>
+
+                    <div class="summary-value"
+                         th:text="${monitoringSummary.totalChecks}">
+                        0
+                    </div>
+
+                    <div class="summary-description">
+                        Latest 50 monitoring records
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Successful Checks -->
+
+            <div class="col-12 col-md-4">
+
+                <div class="summary-card">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div class="summary-label">
+                            Successful Checks
+                        </div>
+
+                        <div class="summary-icon icon-green">
+                            ✓
+                        </div>
+
+                    </div>
+
+                    <div class="summary-value text-success"
+                         th:text="${monitoringSummary.successfulChecks}">
+                        0
+                    </div>
+
+                    <div class="summary-description">
+                        Checks with successful status
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Failed Checks -->
+
+            <div class="col-12 col-md-4">
+
+                <div class="summary-card">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
+                        <div class="summary-label">
+                            Failed Checks
+                        </div>
+
+                        <div class="summary-icon icon-red">
+                            !
+                        </div>
+
+                    </div>
+
+                    <div class="summary-value text-danger"
+                         th:text="${monitoringSummary.failedChecks}">
+                        0
+                    </div>
+
+                    <div class="summary-description">
+                        Checks with non-success status
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- Endpoint Health Overview -->
+
+        <section class="content-card">
+
+            <div>
+                <h5 class="section-title">Endpoint Health Overview</h5>
+
+                <p class="section-description">
+                    Complete inventory of discovered endpoints, including monitoring
+                    eligibility, latest health status and reasons for skipped checks.
+                </p>
+            </div>
+
+            <div class="table-responsive"
+                 th:if="${!#lists.isEmpty(monitoringSummary.endpointMonitoringOverview)}">
+
+                <table class="table">
+
+                    <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Safety</th>
+                        <th>Endpoint Status</th>
+                        <th>Monitoring Status</th>
+                        <th>HTTP Code</th>
+                        <th>Response Time</th>
+                        <th>Last Checked</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="endpoint : ${monitoringSummary.endpointMonitoringOverview}">
+
+                        <!-- HTTP Method -->
+                        <td>
+                    <span class="endpoint-method"
+                          th:text="${endpoint.httpMethod}">
+                        GET
+                    </span>
+                        </td>
+
+                        <!-- Endpoint Path -->
+                        <td>
+                    <span class="endpoint-path"
+                          th:text="${endpoint.path}">
+                        /api/example
+                    </span>
+                        </td>
+
+                        <!-- Safety Level -->
+                        <td>
+                    <span class="status-badge status-neutral"
+                          th:text="${endpoint.safetyLevel != null ? endpoint.safetyLevel : 'UNKNOWN'}">
+                        SAFE
+                    </span>
+                        </td>
+
+                        <!-- Endpoint Status -->
+                        <td>
+                    <span class="status-badge status-neutral"
+                          th:text="${endpoint.endpointStatus}">
+                        ACTIVE
+                    </span>
+                        </td>
+
+                        <!-- Monitoring Status -->
+                        <td>
+
+                    <span th:if="${endpoint.monitoringStatus == 'SUCCESS'}"
+                          class="status-badge status-success">
+                        SUCCESS
+                    </span>
+
+                            <span th:if="${endpoint.monitoringStatus == 'FAILED'}"
+                                  class="status-badge status-error">
+                        FAILED
+                    </span>
+
+                            <span th:if="${endpoint.monitoringStatus == 'SKIPPED'}"
+                                  class="status-badge status-neutral">
+                        SKIPPED
+                    </span>
+
+                            <span th:if="${endpoint.monitoringStatus == 'NOT_MONITORED'}"
+                                  class="status-badge status-neutral">
+                        NOT MONITORED
+                    </span>
+
+                            <div th:if="${endpoint.skipReason != null}"
+                                 class="text-muted mt-1"
+                                 style="font-size: 10px; max-width: 240px;"
+                                 th:text="${endpoint.skipReason}">
+                                Reason for skipping
+                            </div>
+
+                        </td>
+
+                        <!-- HTTP Status Code -->
+                        <td th:text="${endpoint.httpStatusCode != null ? endpoint.httpStatusCode : '—'}">
+                            200
+                        </td>
+
+                        <!-- Response Time -->
+                        <td class="response-time">
+
+                    <span th:if="${endpoint.responseTimeMs != null}"
+                          th:text="${endpoint.responseTimeMs + ' ms'}">
+                        120 ms
+                    </span>
+
+                            <span th:if="${endpoint.responseTimeMs == null}">
+                        —
+                    </span>
+
+                        </td>
+
+                        <!-- Last Checked -->
+                        <td class="history-label"
+                            th:text="${endpoint.checkedAt != null ? #temporals.format(endpoint.checkedAt, 'dd MMM yyyy, HH:mm:ss') : '—'}">
+                            —
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Empty State -->
+
+            <div class="empty-state"
+                 th:if="${#lists.isEmpty(monitoringSummary.endpointMonitoringOverview)}">
+
+                <div class="empty-icon">◉</div>
+
+                <h6 class="fw-bold">No endpoints discovered</h6>
+
+                <p class="mb-0">
+                    Discover APIs for this application before monitoring them.
+                </p>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- Recent Monitoring Activity -->
+
+        <section class="content-card">
+
+            <div>
+                <h5 class="section-title">
+                    Recent Monitoring Activity
+                </h5>
+
+                <p class="section-description">
+                    The latest monitoring checks, ordered from newest to oldest.
+                </p>
+            </div>
+
+            <div class="table-responsive"
+                 th:if="${!#lists.isEmpty(monitoringSummary.recentResults)}">
+
+                <table class="table">
+
+                    <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Status</th>
+                        <th>HTTP Code</th>
+                        <th>Response Time</th>
+                        <th>Checked At</th>
+                        <th>Error Details</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="result : ${monitoringSummary.recentResults}">
+
+                        <td>
+                            <span class="endpoint-method"
+                                  th:text="${result.httpMethod}">
+                                GET
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="endpoint-path"
+                                  th:text="${result.path}">
+                                /api/example
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <span th:if="${result.status.name() == 'SUCCESS'}"
+                                  class="status-badge status-success"
+                                  th:text="${result.status}">
+                                SUCCESS
+                            </span>
+
+                            <span th:if="${result.status.name() != 'SUCCESS'}"
+                                  class="status-badge status-error"
+                                  th:text="${result.status}">
+                                ERROR
+                            </span>
+
+                        </td>
+
+                        <td th:text="${result.httpStatusCode != null ? result.httpStatusCode : '—'}">
+                            200
+                        </td>
+
+                        <td class="response-time">
+
+                            <span th:if="${result.responseTimeMs != null}"
+                                  th:text="${result.responseTimeMs + ' ms'}">
+                                120 ms
+                            </span>
+
+                            <span th:if="${result.responseTimeMs == null}">
+                                —
+                            </span>
+
+                        </td>
+
+                        <td class="history-label"
+                            th:text="${result.checkedAt != null ? #temporals.format(result.checkedAt, 'dd MMM yyyy, HH:mm:ss') : '—'}">
+                            08 Dec 2026
+                        </td>
+
+                        <td>
+
+                            <span th:if="${result.errorMessage != null}"
+                                  th:text="${result.errorMessage}">
+                                Connection error
+                            </span>
+
+                            <span th:if="${result.errorMessage == null}">
+                                —
+                            </span>
+
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="empty-state"
+                 th:if="${#lists.isEmpty(monitoringSummary.recentResults)}">
+
+                <div class="empty-icon">◉</div>
+
+                <h6 class="fw-bold">No recent activity</h6>
+
+                <p class="mb-0">
+                    Monitoring results will appear here after checks are executed.
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,1295 @@
+
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>API Inventory | API Sentinel</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <!-- CSRF token for secure browser requests -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #eff6ff;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --sidebar-width: 250px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            padding: 25px 17px;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 10px;
+            margin-bottom: 38px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            color: white;
+            border-radius: 11px;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .brand-name {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+        }
+
+        .nav-label {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            padding: 0 12px;
+            margin: 24px 0 10px;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 5px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 9px;
+            transition: 0.2s;
+        }
+
+        .nav-link-custom:hover {
+            background: #f1f5f9;
+            color: var(--primary);
+        }
+
+        .nav-link-custom.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            width: 20px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-bottom {
+            position: absolute;
+            bottom: 22px;
+            left: 17px;
+            right: 17px;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 30px 35px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.8px;
+            margin: 0;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .avatar {
+            width: 39px;
+            height: 39px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+
+        .user-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .user-role {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .section-heading {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 17px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 19px;
+            height: 100%;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            font-size: 16px;
+        }
+
+        .icon-blue {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+
+        .icon-green {
+            background: #f0fdf4;
+            color: #15803d;
+        }
+
+        .icon-yellow {
+            background: #fefce8;
+            color: #a16207;
+        }
+
+        .icon-red {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .icon-purple {
+            background: #f5f3ff;
+            color: #7c3aed;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-top: 13px;
+        }
+
+        .stat-description {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .content-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .card-heading {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .card-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 7px;
+        }
+
+        .form-control,
+        .form-select {
+            border-color: var(--border);
+            border-radius: 8px;
+            font-size: 12px;
+            padding: 10px 12px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+        }
+
+        .filter-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 18px;
+        }
+
+        .inventory-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .inventory-table th {
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .inventory-table td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 12px;
+            vertical-align: middle;
+        }
+
+        .inventory-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .endpoint-path {
+            font-weight: 600;
+            color: #0f172a;
+            word-break: break-word;
+        }
+
+        .endpoint-summary {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+            max-width: 260px;
+        }
+
+        .method-badge,
+        .level-badge,
+        .priority-badge,
+        .status-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .method-get {
+            color: #15803d;
+            background: #f0fdf4;
+        }
+
+        .method-post {
+            color: #1d4ed8;
+            background: #eff6ff;
+        }
+
+        .method-put,
+        .method-patch {
+            color: #a16207;
+            background: #fefce8;
+        }
+
+        .method-delete {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .safety-safe {
+            color: #15803d;
+            background: #f0fdf4;
+        }
+
+        .safety-caution {
+            color: #a16207;
+            background: #fefce8;
+        }
+
+        .safety-restricted {
+            color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .priority-critical {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+
+        .priority-high {
+            color: #c2410c;
+            background: #ffedd5;
+        }
+
+        .priority-medium {
+            color: #a16207;
+            background: #fef9c3;
+        }
+
+        .priority-low {
+            color: #475569;
+            background: #f1f5f9;
+        }
+
+        .status-active {
+            color: #15803d;
+            background: #f0fdf4;
+        }
+
+        .status-inactive {
+            color: #64748b;
+            background: #f1f5f9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 15px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty-icon {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .logout-button {
+            width: 100%;
+            border: 1px solid var(--border);
+            background: white;
+            color: #64748b;
+            border-radius: 9px;
+            padding: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .logout-button:hover {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .legend-text {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        @media (max-width: 900px) {
+            :root {
+                --sidebar-width: 210px;
+            }
+
+            .main-content {
+                padding: 25px 20px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 15px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .nav-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .nav-link-custom {
+                white-space: nowrap;
+                margin: 0;
+                padding: 9px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 22px 15px;
+            }
+
+            .page-title {
+                font-size: 21px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .user-profile {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">S</div>
+        <div class="brand-name">API Sentinel</div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav>
+        <a href="/dashboard" class="nav-link-custom">
+            <span class="nav-icon">▦</span>
+            Dashboard
+        </a>
+
+        <a href="/applications" class="nav-link-custom">
+            <span class="nav-icon">▣</span>
+            Applications
+        </a>
+
+        <a href="/api-inventory" class="nav-link-custom active">
+            <span class="nav-icon">⌘</span>
+            API Inventory
+        </a>
+
+        <a href="/monitoring" class="nav-link-custom">
+            <span class="nav-icon">◉</span>
+            Monitoring
+        </a>
+
+        <a href="/incidents" class="nav-link-custom">
+            <span class="nav-icon">⚠</span>
+            Incidents
+        </a>
+
+        <a href="/alerts" class="nav-link-custom">
+            <span class="nav-icon">♧</span>
+            Alerts
+        </a>
+    </nav>
+
+    <div class="nav-label">ANALYTICS</div>
+
+    <nav>
+        <a href="/reports" class="nav-link-custom">
+            <span class="nav-icon">▤</span>
+            Reports
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="logout-button">
+                ↪ &nbsp; Sign out
+            </button>
+        </form>
+    </div>
+
+</aside>
+
+
+<!-- Main Content -->
+<main class="main-content">
+
+    <!-- Header -->
+    <header class="topbar">
+        <div>
+            <h1 class="page-title">API Inventory</h1>
+            <p class="page-subtitle">
+                Explore discovered endpoints and review their safety and business priority.
+            </p>
+        </div>
+
+        <div class="user-profile">
+            <div class="avatar">U</div>
+            <div>
+                <div class="user-name">API Sentinel User</div>
+                <div class="user-role">Authenticated user</div>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- Application Selector -->
+    <section class="content-card mb-4">
+
+        <div class="row align-items-end g-3">
+
+            <div class="col-12 col-lg-7">
+                <label for="applicationId" class="form-label">
+                    SELECT APPLICATION
+                </label>
+
+                <form method="get" action="/api-inventory">
+                    <select id="applicationId"
+                            name="applicationId"
+                            class="form-select"
+                            onchange="this.form.submit()"
+                            th:disabled="${#lists.isEmpty(applications)}">
+
+                        <option value="">Select an application</option>
+
+                        <option th:each="appItem : ${applications}"
+                                th:value="${appItem.id}"
+                                th:text="${appItem.name}"
+                                th:selected="${appItem.id == selectedApplicationId}">
+                            Application name
+                        </option>
+
+                    </select>
+                </form>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <p class="mb-0 text-secondary small">
+                    Select one of your registered applications to view its
+                    discovered API endpoints.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- No Applications State -->
+    <section th:if="${#lists.isEmpty(applications)}"
+             class="content-card mb-4">
+
+        <div class="empty-state">
+            <div class="empty-icon">▣</div>
+
+            <h5 class="fw-bold text-dark">
+                No applications registered
+            </h5>
+
+            <p class="mb-3">
+                Register an authorized application before viewing its API inventory.
+            </p>
+
+            <a href="/applications" class="btn btn-primary btn-sm">
+                Go to Applications
+            </a>
+        </div>
+
+    </section>
+
+
+    <!-- Inventory Content -->
+    <div th:unless="${#lists.isEmpty(applications)}">
+
+        <!-- Summary Cards -->
+        <section class="mb-4">
+
+            <h2 class="section-heading">Inventory Overview</h2>
+
+            <div class="row g-3">
+
+                <div class="col-12 col-sm-6 col-xl">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Total Endpoints</span>
+                            <span class="stat-icon icon-blue">⌘</span>
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${totalEndpoints}">0</div>
+
+                        <div class="stat-description">
+                            Discovered API endpoints
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Active</span>
+                            <span class="stat-icon icon-green">✓</span>
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${activeEndpoints}">0</div>
+
+                        <div class="stat-description">
+                            Currently active endpoints
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Safe</span>
+                            <span class="stat-icon icon-green">✓</span>
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${safeEndpoints}">0</div>
+
+                        <div class="stat-description">
+                            Classified as safe
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Caution</span>
+                            <span class="stat-icon icon-yellow">!</span>
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${cautionEndpoints}">0</div>
+
+                        <div class="stat-description">
+                            Require cautious handling
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-label">Restricted</span>
+                            <span class="stat-icon icon-red">⊘</span>
+                        </div>
+
+                        <div class="stat-value"
+                             th:text="${restrictedEndpoints}">0</div>
+
+                        <div class="stat-description">
+                            Restricted from automatic calls
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- Endpoint Inventory -->
+        <section class="content-card">
+
+            <div class="d-flex flex-wrap justify-content-between
+                        align-items-start gap-3 mb-4">
+
+                <div>
+                    <h3 class="card-heading">Discovered Endpoints</h3>
+                    <p class="card-description mb-0">
+                        Review endpoint methods, safety classification and business priority.
+                    </p>
+                </div>
+
+                <span class="badge bg-primary-subtle text-primary"
+                      th:text="${totalEndpoints} + ' Endpoints'">
+                    0 Endpoints
+                </span>
+
+            </div>
+
+
+            <!-- Search and Filters -->
+            <div class="filter-card mb-4">
+
+                <div class="row g-3">
+
+                    <div class="col-12 col-md-6">
+                        <label for="endpointSearch" class="form-label">
+                            SEARCH ENDPOINT
+                        </label>
+
+                        <input type="text"
+                               id="endpointSearch"
+                               class="form-control"
+                               placeholder="Search by path, method or summary...">
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <label for="methodFilter" class="form-label">
+                            HTTP METHOD
+                        </label>
+
+                        <select id="methodFilter" class="form-select">
+                            <option value="">All methods</option>
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="PATCH">PATCH</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <label for="safetyFilter" class="form-label">
+                            SAFETY
+                        </label>
+
+                        <select id="safetyFilter" class="form-select">
+                            <option value="">All levels</option>
+                            <option value="SAFE">Safe</option>
+                            <option value="CAUTION">Caution</option>
+                            <option value="RESTRICTED">Restricted</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <label for="statusFilter" class="form-label">
+                            STATUS
+                        </label>
+
+                        <select id="statusFilter" class="form-select">
+                            <option value="">All statuses</option>
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-between
+                            align-items-center mt-3">
+
+                    <small class="text-secondary" id="resultCount">
+                        Showing 0 endpoints
+                    </small>
+
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            onclick="resetFilters()">
+                        Reset filters
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Table -->
+            <div class="table-responsive"
+                 th:if="${!#lists.isEmpty(endpoints)}">
+
+                <table class="inventory-table" id="endpointTable">
+
+                    <thead>
+                    <tr>
+                        <th>Endpoint</th>
+                        <th>Method</th>
+                        <th>Safety Level</th>
+                        <th>Business Priority</th>
+                        <th>Status</th>
+                        <th>Deprecated</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="endpoint : ${endpoints}"
+                        class="endpoint-row"
+                        th:attr="data-method=${endpoint.httpMethod},
+                                 data-safety=${endpoint.safetyLevel},
+                                 data-status=${endpoint.status},
+                                 data-search=${endpoint.path + ' ' + endpoint.httpMethod + ' ' + endpoint.summary}">
+
+                        <td>
+                            <div class="endpoint-path"
+                                 th:text="${endpoint.path}">
+                                /api/example
+                            </div>
+
+                            <div class="endpoint-summary"
+                                 th:text="${endpoint.summary != null ? endpoint.summary : 'No description available'}">
+                                Endpoint summary
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="method-badge"
+                                  th:classappend="${endpoint.httpMethod == 'GET'} ? ' method-get' :
+                                      (${endpoint.httpMethod == 'POST'} ? ' method-post' :
+                                      (${endpoint.httpMethod == 'DELETE'} ? ' method-delete' :
+                                      (${endpoint.httpMethod == 'PUT' or endpoint.httpMethod == 'PATCH'} ? ' method-put' : '')))"
+                                  th:text="${endpoint.httpMethod}">
+                                GET
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="level-badge"
+                                  th:classappend="${endpoint.safetyLevel.name() == 'SAFE'} ? ' safety-safe' :
+                                      (${endpoint.safetyLevel.name() == 'CAUTION'} ? ' safety-caution' : ' safety-restricted')"
+                                  th:text="${endpoint.safetyLevel}">
+                                SAFE
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="priority-badge"
+                                  th:classappend="${' priority-' + #strings.toLowerCase(endpoint.businessPriority.name())}"
+                                  th:text="${endpoint.businessPriority}"
+                                  th:title="${endpoint.priorityExplanation}">
+                                MEDIUM
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-badge"
+                                  th:classappend="${endpoint.status.name() == 'ACTIVE'} ? ' status-active' : ' status-inactive'"
+                                  th:text="${endpoint.status}">
+                                ACTIVE
+                            </span>
+                        </td>
+
+                        <td>
+                            <span th:if="${endpoint.deprecated}"
+                                  class="text-danger fw-semibold">
+                                Yes
+                            </span>
+
+                            <span th:unless="${endpoint.deprecated}"
+                                  class="text-secondary">
+                                No
+                            </span>
+                        </td>
+
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary configure-test-parameters"
+                                    th:attr="data-endpoint-id=${endpoint.id},
+                     data-endpoint-path=${endpoint.path},
+                     data-method=${endpoint.httpMethod}"
+                                    onclick="openTestParameterModal(this)"
+                                    hidden>
+                                Configure
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+
+            <!-- No Endpoints State -->
+            <div th:if="${#lists.isEmpty(endpoints)}"
+                 class="empty-state">
+
+                <div class="empty-icon">⌘</div>
+
+                <h5 class="fw-bold text-dark">
+                    No API endpoints discovered
+                </h5>
+
+                <p class="mb-0">
+                    Discovered endpoints for this application will appear here.
+                </p>
+
+            </div>
+
+
+            <!-- No Filter Results -->
+            <div id="noFilterResults"
+                 class="empty-state d-none">
+
+                <div class="empty-icon">⌕</div>
+
+                <h5 class="fw-bold text-dark">
+                    No matching endpoints
+                </h5>
+
+                <p class="mb-0">
+                    Try changing your search or filter criteria.
+                </p>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <footer class="text-center mt-4 py-3">
+        <small class="text-secondary">
+            API Sentinel · API Discovery, Risk-Based Monitoring & Incident Analysis
+        </small>
+    </footer>
+
+    <div class="modal fade" id="testParameterModal" tabindex="-1"
+         aria-labelledby="testParameterModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="testParameterModalLabel">Configure Test Parameters</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-secondary small">
+                        Set non-sensitive test values for this parameterized endpoint.
+                        Only GET and HEAD endpoints can be configured.
+                    </p>
+                    <div class="mb-3">
+                        <label for="testParameterEndpointPath" class="form-label">Endpoint</label>
+                        <input type="text" id="testParameterEndpointPath" class="form-control" readonly>
+                    </div>
+                    <div id="testParameterFields"></div>
+                    <div id="testParameterMessage" class="small mt-3"
+                         role="status" aria-live="polite"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveTestParametersButton">Save Parameters</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    const searchInput = document.getElementById('endpointSearch');
+    const methodFilter = document.getElementById('methodFilter');
+    const safetyFilter = document.getElementById('safetyFilter');
+    const statusFilter = document.getElementById('statusFilter');
+
+    function filterEndpoints() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const methodValue = methodFilter.value;
+        const safetyValue = safetyFilter.value;
+        const statusValue = statusFilter.value;
+
+        const rows = document.querySelectorAll('.endpoint-row');
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+
+            const searchText =
+                (row.dataset.search || '').toLowerCase();
+
+            const method = row.dataset.method;
+            const safety = row.dataset.safety;
+            const status = row.dataset.status;
+
+            const matchesSearch =
+                searchText.includes(searchValue);
+
+            const matchesMethod =
+                !methodValue || method === methodValue;
+
+            const matchesSafety =
+                !safetyValue || safety === safetyValue;
+
+            const matchesStatus =
+                !statusValue || status === statusValue;
+
+            const visible =
+                matchesSearch &&
+                matchesMethod &&
+                matchesSafety &&
+                matchesStatus;
+
+            row.style.display = visible ? '' : 'none';
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        const resultCount =
+            document.getElementById('resultCount');
+
+        const noFilterResults =
+            document.getElementById('noFilterResults');
+
+        resultCount.textContent =
+            `Showing ${visibleCount} of ${rows.length} endpoints`;
+
+        noFilterResults.classList.toggle(
+            'd-none',
+            visibleCount !== 0 || rows.length === 0
+        );
+    }
+
+    function resetFilters() {
+        searchInput.value = '';
+        methodFilter.value = '';
+        safetyFilter.value = '';
+        statusFilter.value = '';
+
+        filterEndpoints();
+    }
+
+    searchInput.addEventListener('input', filterEndpoints);
+    methodFilter.addEventListener('change', filterEndpoints);
+    safetyFilter.addEventListener('change', filterEndpoints);
+    statusFilter.addEventListener('change', filterEndpoints);
+
+    filterEndpoints();
+
+    // Display Configure only for parameterized GET/HEAD endpoints.
+    document.querySelectorAll('.configure-test-parameters').forEach(button => {
+        const method = button.dataset.method.toUpperCase();
+        const path = button.dataset.endpointPath;
+
+        const hasPathParameters =
+            /\{[A-Za-z][A-Za-z0-9_]*\}/.test(path);
+
+        button.hidden = !(
+            (method === 'GET' || method === 'HEAD') &&
+            hasPathParameters
+        );
+    });
+
+    let selectedTestParameterEndpointId = null;
+    let testParameterModalInstance = null;
+
+    function openTestParameterModal(button) {
+        selectedTestParameterEndpointId = button.dataset.endpointId;
+        const endpointPath = button.dataset.endpointPath;
+        const fields = document.getElementById('testParameterFields');
+        const saveButton = document.getElementById('saveTestParametersButton');
+
+        document.getElementById('testParameterEndpointPath').value = endpointPath;
+        fields.replaceChildren();
+        showTestParameterMessage('', 'secondary');
+        saveButton.disabled = false;
+
+        const names = [...endpointPath.matchAll(/\{([A-Za-z][A-Za-z0-9_]*)\}/g)]
+            .map(match => match[1]);
+
+        names.forEach(name => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'mb-3';
+
+            const label = document.createElement('label');
+            label.className = 'form-label';
+            label.htmlFor = `test-param-${name}`;
+            label.textContent = name;
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'form-control test-parameter-input';
+            input.id = `test-param-${name}`;
+            input.dataset.parameterName = name;
+            input.maxLength = 500;
+            input.required = true;
+            input.autocomplete = 'off';
+            input.placeholder = `Enter a value for ${name}`;
+
+            wrapper.append(label, input);
+            fields.appendChild(wrapper);
+        });
+
+        if (names.length === 0) {
+            showTestParameterMessage('No path parameters were found.', 'danger');
+            saveButton.disabled = true;
+        }
+
+        if (!testParameterModalInstance) {
+            testParameterModalInstance =
+                new bootstrap.Modal(document.getElementById('testParameterModal'));
+        }
+        testParameterModalInstance.show();
+    }
+
+    function showTestParameterMessage(message, type) {
+        const element = document.getElementById('testParameterMessage');
+        element.textContent = message;
+        element.className = `small mt-3 text-${type}`;
+    }
+
+    async function saveEndpointTestParameters() {
+        const saveButton = document.getElementById('saveTestParametersButton');
+        const inputs = document.querySelectorAll('.test-parameter-input');
+        const parameters = {};
+        const allowedValuePattern = /^[A-Za-z0-9._~-]+$/;
+
+        for (const input of inputs) {
+            const name = input.dataset.parameterName;
+            const value = input.value.trim();
+
+            if (!value || value.length > 500 || !allowedValuePattern.test(value)) {
+                showTestParameterMessage(
+                    `Enter a valid value for ${name}. Use letters, numbers, dots, underscores, hyphens or tildes.`,
+                    'danger'
+                );
+                input.focus();
+                return;
+            }
+            parameters[name] = value;
+        }
+
+        if (!selectedTestParameterEndpointId || Object.keys(parameters).length === 0) {
+            showTestParameterMessage('No endpoint parameters are available to save.', 'danger');
+            return;
+        }
+
+        const csrfToken = document.querySelector('meta[name="_csrf"]')?.content;
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]')?.content;
+
+        if (!csrfToken || !csrfHeader) {
+            showTestParameterMessage('Security token unavailable. Refresh the page and try again.', 'danger');
+            return;
+        }
+
+        saveButton.disabled = true;
+        saveButton.textContent = 'Saving...';
+
+        try {
+            const response = await fetch(
+                `/api-inventory/endpoints/${encodeURIComponent(selectedTestParameterEndpointId)}/test-parameters`,
+                {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        [csrfHeader]: csrfToken
+                    },
+                    body: JSON.stringify({ parameters })
+                }
+            );
+
+            const text = await response.text();
+            let data = {};
+            try {
+                data = text ? JSON.parse(text) : {};
+            } catch (_) {
+                // Use the HTTP status message if the server did not return JSON.
+            }
+
+            if (!response.ok) {
+                showTestParameterMessage(
+                    data.message || data.detail || data.error ||
+                    `Could not save parameters (HTTP ${response.status}).`,
+                    'danger'
+                );
+                return;
+            }
+
+            showTestParameterMessage(data.message || 'Test parameters saved successfully.', 'success');
+            window.setTimeout(() => testParameterModalInstance?.hide(), 900);
+        } catch (error) {
+            showTestParameterMessage(
+                'Network error. Check that API Sentinel is running and try again.',
+                'danger'
+            );
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = 'Save Parameters';
+        }
+    }
+
+    document.getElementById('saveTestParametersButton')
+        .addEventListener('click', saveEndpointTestParameters);
+
+</script>
+
+</body>
+</html>
